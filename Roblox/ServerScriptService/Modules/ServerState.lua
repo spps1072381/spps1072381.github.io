@@ -55,6 +55,7 @@ return {
 	CoinEarned = ensureRemoteEvent("CoinEarned"),
 	GlobalAlert = ensureRemoteEvent("GlobalAlert"),
 	TriggerAdminAbuse = ensureRemoteEvent("TriggerAdminAbuse"),
+	UpgradePurchased = ensureRemoteEvent("UpgradePurchased"),
 	CheckAdminStatus = checkAdminStatus :: RemoteFunction,
 	CustomerServed = customerServed :: BindableEvent,
 }

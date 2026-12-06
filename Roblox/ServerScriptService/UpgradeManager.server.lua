@@ -4,11 +4,11 @@ local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local EconomyService = require(script.Parent.Modules.EconomyService)
+local ServerState = require(script.Parent.Modules.ServerState)
 local GameConfig = require(ReplicatedStorage:WaitForChild("Modules"):WaitForChild("GameConfig"))
 
 local buttonsFolder = workspace:WaitForChild("UpgradeButtons")
 local connections: { [Instance]: { RBXScriptConnection } } = {}
-local disabled: { [Instance]: boolean } = {}
 local debounce: { [number]: number } = {}
 
 local function createLabel(button: BasePart, displayName: string, cost: number)
@@ -36,17 +36,6 @@ local function createLabel(button: BasePart, displayName: string, cost: number)
 	label.Parent = billboard
 end
 
-local function disableButton(button: BasePart)
-	disabled[button] = true
-	button.CanTouch = false
-	button.Transparency = 0.55
-	local gui = button:FindFirstChild("UpgradeLabel")
-	local label = gui and gui:FindFirstChildOfClass("TextLabel")
-	if label then
-		label.Text = "SOLD OUT"
-	end
-end
-
 local function configureButton(instance: Instance)
 	if not instance:IsA("BasePart") or not buttonsFolder:IsAncestorOf(instance) or connections[instance] then
 		return
@@ -64,12 +53,10 @@ local function configureButton(instance: Instance)
 
 	createLabel(instance, upgrade.DisplayName, upgrade.Cost)
 	local touchConnection = instance.Touched:Connect(function(hit: BasePart)
-		if disabled[instance] then
-			return
-		end
 		local character = hit:FindFirstAncestorOfClass("Model")
 		local player = character and Players:GetPlayerFromCharacter(character)
-		if not player or not character or player:GetAttribute("DataLoaded") ~= true then
+		if not player or not character or player:GetAttribute("DataLoaded") ~= true
+			or EconomyService.OwnsUpgrade(player, upgradeId) then
 			return
 		end
 		local now = os.clock()
@@ -81,7 +68,7 @@ local function configureButton(instance: Instance)
 			return
 		end
 
-		disableButton(instance)
+		ServerState.UpgradePurchased:FireClient(player, upgradeId)
 		local sound = instance:FindFirstChild("PurchaseSound")
 		if sound and sound:IsA("Sound") then
 			sound:Play()
@@ -102,7 +89,6 @@ local function removeButton(instance: Instance)
 		end
 	end
 	connections[instance] = nil
-	disabled[instance] = nil
 end
 
 for _, instance in CollectionService:GetTagged("UpgradeButton") do

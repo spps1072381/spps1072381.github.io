@@ -18,8 +18,9 @@ The source files in this folder are organized by their exact Roblox Studio desti
 | `Roblox/ServerScriptService/AdminAbuse.server.lua` | `ServerScriptService/AdminAbuse` (Script) |
 | `Roblox/StarterPlayer/StarterPlayerScripts/ClientJuice.client.lua` | `StarterPlayer/StarterPlayerScripts/ClientJuice` (LocalScript) |
 | `Roblox/StarterPlayer/StarterPlayerScripts/AdminPanel.client.lua` | `StarterPlayer/StarterPlayerScripts/AdminPanel` (LocalScript) |
+| `Roblox/StarterPlayer/StarterPlayerScripts/UpgradeButtons.client.lua` | `StarterPlayer/StarterPlayerScripts/UpgradeButtons` (LocalScript) |
 
-The server creates `ReplicatedStorage/Remotes` and its `CoinEarned`, `GlobalAlert`, `TriggerAdminAbuse`, and `CheckAdminStatus` remotes at runtime. Do not create client-writable copies.
+The server creates `ReplicatedStorage/Remotes` and its `CoinEarned`, `GlobalAlert`, `UpgradePurchased`, `TriggerAdminAbuse`, and `CheckAdminStatus` remotes at runtime. Do not create client-writable copies.
 
 ## 2. Build the Workspace
 
