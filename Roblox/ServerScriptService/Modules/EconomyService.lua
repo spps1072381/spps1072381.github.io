@@ -11,7 +11,16 @@ type PlayerProfile = {
 local store = DataStoreService:GetDataStore("AlienNightMarket_v1")
 local profiles: { [Player]: PlayerProfile } = {}
 local EconomyService = {}
+local multipliers: { [string]: number } = {}
 local GlobalServerMultiplier = 1
+
+local function recalculateMultiplier()
+	local combined = 1
+	for _, multiplier in pairs(multipliers) do
+		combined *= multiplier
+	end
+	GlobalServerMultiplier = math.clamp(combined, 0, 10)
+end
 
 local function updateVisibleCoins(player: Player, amount: number)
 	local leaderstats = player:FindFirstChild("leaderstats")
@@ -168,7 +177,17 @@ function EconomyService.GetCustomerPatienceBonus(): number
 end
 
 function EconomyService.SetGlobalServerMultiplier(multiplier: number)
-	GlobalServerMultiplier = math.clamp(multiplier, 0, 10)
+	multipliers.Global = math.clamp(multiplier, 0, 10)
+	recalculateMultiplier()
+end
+
+function EconomyService.SetMultiplier(source: string, multiplier: number)
+	if multiplier <= 0 then
+		multipliers[source] = nil
+	else
+		multipliers[source] = math.clamp(multiplier, 0.1, 10)
+	end
+	recalculateMultiplier()
 end
 
 function EconomyService.GetGlobalServerMultiplier(): number
