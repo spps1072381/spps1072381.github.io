@@ -140,6 +140,13 @@ local function discoFever()
 			Debris:AddItem(animation, 35)
 		end
 	end
+	task.delay(10, function()
+		for _, snapshot in speedSnapshots do
+			if snapshot.Humanoid.Parent then
+				snapshot.Humanoid.WalkSpeed = snapshot.WalkSpeed
+			end
+		end
+	end)
 	local endsAt = os.clock() + 30
 	while os.clock() < endsAt do
 		local hue = (os.clock() % 3) / 3
@@ -180,8 +187,10 @@ local function spicyBoom()
 	end
 	local endsAt = os.clock() + 8
 	while os.clock() < endsAt do
-		for _, entry in playersWithHumanoids() do
-			entry.Humanoid:Move(Vector3.new(0, 0, -1), true)
+		for _, snapshot in snapshots do
+			if snapshot.Humanoid.Parent then
+				snapshot.Humanoid:Move(Vector3.new(0, 0, -1), true)
+			end
 		end
 		task.wait()
 	end

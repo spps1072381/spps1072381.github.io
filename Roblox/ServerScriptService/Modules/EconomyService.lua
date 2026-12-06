@@ -10,6 +10,7 @@ type PlayerProfile = {
 
 local store = DataStoreService:GetDataStore("AlienNightMarket_v1")
 local profiles: { [Player]: PlayerProfile } = {}
+local saving: { [Player]: boolean } = {}
 local EconomyService = {}
 local multipliers: { [string]: number } = {}
 local GlobalServerMultiplier = 1
@@ -96,10 +97,14 @@ function EconomyService.LoadPlayer(player: Player)
 end
 
 function EconomyService.SavePlayer(player: Player): boolean
+	while saving[player] do
+		task.wait()
+	end
 	local profile = profiles[player]
 	if not profile then
 		return true
 	end
+	saving[player] = true
 	local key = "Player_" .. tostring(player.UserId)
 	local payload = {
 		StarCoins = profile.StarCoins,
@@ -110,10 +115,14 @@ function EconomyService.SavePlayer(player: Player): boolean
 			return payload
 		end)
 	end)
+	saving[player] = nil
 	return ok
 end
 
 function EconomyService.ReleasePlayer(player: Player)
+	while saving[player] do
+		task.wait()
+	end
 	profiles[player] = nil
 end
 

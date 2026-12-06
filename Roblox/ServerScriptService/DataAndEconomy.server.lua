@@ -30,3 +30,14 @@ game:BindToClose(function()
 		task.wait(0.1)
 	end
 end)
+
+task.spawn(function()
+	while true do
+		task.wait(60)
+		for _, player in Players:GetPlayers() do
+			if player:GetAttribute("DataLoaded") == true then
+				task.spawn(EconomyService.SavePlayer, player)
+			end
+		end
+	end
+end)
