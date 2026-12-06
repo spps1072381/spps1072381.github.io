@@ -10,6 +10,7 @@ type PlayerProfile = {
 
 local store = DataStoreService:GetDataStore("AlienNightMarket_v1")
 local profiles: { [Player]: PlayerProfile } = {}
+local loading: { [Player]: boolean } = {}
 local saving: { [Player]: boolean } = {}
 local EconomyService = {}
 local multipliers: { [string]: number } = {}
@@ -49,15 +50,21 @@ local function retryStore(operation: () -> any): (boolean, any)
 end
 
 function EconomyService.LoadPlayer(player: Player)
+	if loading[player] or profiles[player] then
+		return
+	end
+	loading[player] = true
 	local key = "Player_" .. tostring(player.UserId)
 	local ok, data = retryStore(function()
 		return store:GetAsync(key)
 	end)
 	if not ok then
+		loading[player] = nil
 		player:Kick("Your market data could not be loaded. Please rejoin in a moment.")
 		return
 	end
 	if player.Parent ~= game:GetService("Players") then
+		loading[player] = nil
 		return
 	end
 
@@ -81,6 +88,7 @@ function EconomyService.LoadPlayer(player: Player)
 		OwnedUpgrades = upgrades,
 	}
 	profiles[player] = profile
+	loading[player] = nil
 
 	local leaderstats = Instance.new("Folder")
 	leaderstats.Name = "leaderstats"
@@ -133,7 +141,7 @@ end
 
 function EconomyService.SpendCoins(player: Player, amount: number): boolean
 	local profile = profiles[player]
-	if not profile or amount <= 0 or amount ~= amount then
+	if not profile or amount <= 0 or amount ~= amount or amount == math.huge then
 		return false
 	end
 	local cost = math.floor(amount)

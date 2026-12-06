@@ -1,6 +1,5 @@
 --!strict
 
-local Debris = game:GetService("Debris")
 local Players = game:GetService("Players")
 local ServerScriptService = game:GetService("ServerScriptService")
 local ServerStorage = game:GetService("ServerStorage")
@@ -108,7 +107,12 @@ end
 
 local function startHealthInspection()
 	local spawnFolder = workspace:WaitForChild("GarbageSpawns")
-	local positions = spawnFolder:GetChildren()
+	local positions: { BasePart } = {}
+	for _, spawn in spawnFolder:GetChildren() do
+		if spawn:IsA("BasePart") then
+			table.insert(positions, spawn)
+		end
+	end
 	if #positions < 3 then
 		warn("Workspace.GarbageSpawns needs at least three spawn parts.")
 		return
@@ -119,9 +123,6 @@ local function startHealthInspection()
 	local garbageParts: { BasePart } = {}
 	for index = 1, 3 do
 		local spawn = positions[index]
-		if not spawn:IsA("BasePart") then
-			continue
-		end
 		local garbage = Instance.new("Part")
 		garbage.Name = "ToxicGarbage"
 		garbage.Size = Vector3.new(2.5, 1, 2.5)

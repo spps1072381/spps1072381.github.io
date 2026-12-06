@@ -1,7 +1,6 @@
 --!strict
 
 local CollectionService = game:GetService("CollectionService")
-local Debris = game:GetService("Debris")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local EconomyService = require(script.Parent.Modules.EconomyService)
@@ -90,7 +89,6 @@ local function configureButton(instance: Instance)
 		local burst = instance:FindFirstChildOfClass("ParticleEmitter")
 		if burst then
 			burst:Emit(25)
-			Debris:AddItem(burst:Clone(), 3)
 		end
 	end)
 	connections[instance] = { touchConnection }

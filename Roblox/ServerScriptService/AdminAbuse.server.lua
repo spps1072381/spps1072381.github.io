@@ -71,7 +71,8 @@ local function stinkyRain()
 					return
 				end
 				touchTimes[player.UserId] = os.clock()
-				local direction = (root.Position - meteor.Position).Unit
+				local displacement = root.Position - meteor.Position
+				local direction = if displacement.Magnitude > 0 then displacement.Unit else Vector3.yAxis
 				root.AssemblyLinearVelocity = direction * 75 + Vector3.new(0, 50, 0)
 				humanoid.PlatformStand = true
 				task.delay(1.5, function()
@@ -216,7 +217,8 @@ local function toggleCoins(player: Player)
 		return
 	end
 	local now = os.clock()
-	if now - (coinToggleLastRequest[player.UserId] or 0) < 2 then
+	local previousRequest = coinToggleLastRequest[player.UserId]
+	if previousRequest and now - previousRequest < 2 then
 		return
 	end
 	coinToggleLastRequest[player.UserId] = now
@@ -238,7 +240,8 @@ local function trigger(player: Player, commandId: any)
 		return
 	end
 	local now = os.clock()
-	if now - (lastRequest[player.UserId] or 0) < 2 then
+	local previousRequest = lastRequest[player.UserId]
+	if previousRequest and now - previousRequest < 2 then
 		return
 	end
 	lastRequest[player.UserId] = now

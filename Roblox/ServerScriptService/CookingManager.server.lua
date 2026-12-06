@@ -226,7 +226,8 @@ local function configureCustomer(instance: Instance)
 			return
 		end
 		local dish = GameConfig.Dishes[orderId]
-		if not dish or not dishTemplates:FindFirstChild(orderId) then
+		local dishTemplate = dishTemplates:FindFirstChild(orderId)
+		if not dish or not dishTemplate or not dishTemplate:IsA("Tool") then
 			return
 		end
 		tool:Destroy()

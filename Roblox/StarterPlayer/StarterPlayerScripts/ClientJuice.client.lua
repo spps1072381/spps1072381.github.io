@@ -44,6 +44,7 @@ bannerText.Parent = banner
 
 local alertSequence = 0
 local shakeConnection: RBXScriptConnection? = nil
+local activePulse: Tween? = nil
 
 local function playSound(soundName: string)
 	local sounds = ReplicatedStorage:FindFirstChild("Sounds")
@@ -71,6 +72,10 @@ local function showAlert(message: string, kind: string, duration: number)
 		shakeConnection:Disconnect()
 		shakeConnection = nil
 	end
+	if activePulse then
+		activePulse:Cancel()
+		activePulse = nil
+	end
 	local isAdmin = kind == "admin"
 	bannerText.Text = message
 	banner.BackgroundColor3 = if isAdmin then Color3.fromRGB(170, 115, 10) else Color3.fromRGB(180, 25, 30)
@@ -84,6 +89,7 @@ local function showAlert(message: string, kind: string, duration: number)
 		TweenInfo.new(0.45, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
 		{ Transparency = 0.65, Thickness = 5 }
 	)
+	activePulse = pulseTween
 	pulseTween:Play()
 	if isAdmin then
 		playSound("AdminHorn")
