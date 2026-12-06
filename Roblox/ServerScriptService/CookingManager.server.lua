@@ -138,7 +138,8 @@ local function createAssemblyPrompt()
 		end
 		local character = player.Character
 		local tool = if character then character:FindFirstChildOfClass("Tool") else nil
-		if not tool or not ingredientTemplates:FindFirstChild(tool.Name) then
+		if not tool or tool:GetAttribute("MarketIngredient") ~= true
+			or not ingredientTemplates:FindFirstChild(tool.Name) then
 			return
 		end
 		tool:Destroy()

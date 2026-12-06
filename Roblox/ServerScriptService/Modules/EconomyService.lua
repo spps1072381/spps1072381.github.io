@@ -52,10 +52,17 @@ function EconomyService.LoadPlayer(player: Player)
 	local ok, data = retryStore(function()
 		return store:GetAsync(key)
 	end)
+	if not ok then
+		player:Kick("Your market data could not be loaded. Please rejoin in a moment.")
+		return
+	end
+	if player.Parent ~= game:GetService("Players") then
+		return
+	end
 
 	local coins = 100
 	local upgrades: { [string]: boolean } = {}
-	if ok and type(data) == "table" then
+	if type(data) == "table" then
 		if type(data.StarCoins) == "number" and data.StarCoins >= 0 then
 			coins = math.floor(data.StarCoins)
 		end
@@ -131,7 +138,7 @@ end
 
 function EconomyService.AddCoins(player: Player, baseAmount: number): number
 	local profile = profiles[player]
-	if not profile or baseAmount <= 0 or baseAmount ~= baseAmount then
+	if not profile or baseAmount <= 0 or baseAmount ~= baseAmount or baseAmount == math.huge then
 		return 0
 	end
 	local playerMultiplier = if profile.OwnedUpgrades.Upgrade_Price then 1.25 else 1
